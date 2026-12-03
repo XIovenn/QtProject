@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>img/exit.png</file>
+        <file>img/return.png</file>
+    </qresource>
+</RCC>
