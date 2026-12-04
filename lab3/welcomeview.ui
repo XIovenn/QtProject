@@ -13,12 +13,12 @@
   <property name="windowTitle">
    <string>欢迎</string>
   </property>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>110</x>
      <y>120</y>
-     <width>261</width>
+     <width>299</width>
      <height>111</height>
     </rect>
    </property>
@@ -63,6 +63,19 @@
      </widget>
     </item>
    </layout>
+  </widget>
+  <widget class="QLabel" name="label">
+   <property name="geometry">
+    <rect>
+     <x>163</x>
+     <y>240</y>
+     <width>201</width>
+     <height>20</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>开发者：欧阳秋纹2024414290327</string>
+   </property>
   </widget>
  </widget>
  <resources/>
