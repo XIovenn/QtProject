@@ -27,7 +27,8 @@ PatientView::~PatientView()
 
 void PatientView::on_btSearch_clicked()
 {
-
+    QString filter = QString("name like '%%1%'").arg(ui->txtSearch->text());
+    IDatabase::getInstance().searchPatientModel(filter);
 }
 
 
@@ -39,7 +40,7 @@ void PatientView::on_btAdd_clicked()
 
 void PatientView::on_btDelete_clicked()
 {
-
+    IDatabase::getInstance().deleteCurrentPatient();
 }
 
 

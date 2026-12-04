@@ -15,7 +15,7 @@ public:
     bool searchPatientModel(QString filter);
     bool deleteCurrentPatient();
     bool submitPatientEdit();
-    bool revertPatientEdit();
+    void revertPatientEdit();
 
     static IDatabase &getInstance()
     {
