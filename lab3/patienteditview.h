@@ -13,7 +13,7 @@ class PatientEditView : public QWidget
     Q_OBJECT
 
 public:
-    explicit PatientEditView(QWidget *parent = nullptr);
+    explicit PatientEditView(QWidget *parent = nullptr,int index = 0);
     ~PatientEditView();
 
 private slots:
@@ -25,6 +25,9 @@ private slots:
 private:
     Ui::PatientEditView *ui;
     QDataWidgetMapper *dataMapper;
+
+signals:
+    void goPreviousView();
 };
 
 #endif // PATIENTEDITVIEW_H

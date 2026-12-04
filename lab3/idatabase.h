@@ -13,6 +13,7 @@ public:
     bool initPatientModel();
 
     bool searchPatientModel(QString filter);
+    int addNewPatient();
     bool deleteCurrentPatient();
     bool submitPatientEdit();
     void revertPatientEdit();

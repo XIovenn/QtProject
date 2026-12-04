@@ -73,30 +73,38 @@ void MasterView::goPatientView()
 
     pushWidgetToStackView(patientView);
 
-    connect(patientView,SIGNAL(goPatientEditView()),this,SLOT(goPatientEditView()));
+    connect(patientView,SIGNAL(goPatientEditView(int)),this,SLOT(goPatientEditView(int)));
 }
 
-void MasterView::goPatientEditView()
+void MasterView::goPatientEditView(int rowNo)
 {
     qDebug()<<"goPatientEditView";
 
-    patientEditView = new PatientEditView(this);
+    patientEditView = new PatientEditView(this,rowNo);
 
     pushWidgetToStackView(patientEditView);
+
+    connect(patientEditView,SIGNAL(goPreviousView()),this,SLOT(goPreviousView()));
 }
 
 void MasterView::goPreviousView()
 {
-    int count = ui->stackedWidget->count();  //获取栈内元素的数值
+    int count = ui->stackedWidget->count();
+    if (count <= 1)
+        return;
 
-    if(count > 1){
-        ui->stackedWidget->setCurrentIndex(count - 2);  //获取当前元素的前一个
-        ui->labelTitle->setText(ui->stackedWidget->currentWidget()->windowTitle());  //重新设置windowtitle
+    QWidget *widget = ui->stackedWidget->widget(count - 1);
+    if (!widget)
+        return;
 
-        QWidget *widget = ui->stackedWidget->widget(count-1);
-        ui->stackedWidget->removeWidget(widget);  //在栈内移除元素
-        delete widget;  //删除元素的存储空间
-    }
+    ui->stackedWidget->setCurrentIndex(count - 2);
+
+    QWidget *current = ui->stackedWidget->currentWidget();
+    if (current)
+        ui->labelTitle->setText(current->windowTitle());
+
+    ui->stackedWidget->removeWidget(widget);
+    widget->deleteLater();   // 不要立即 delete
 }
 
 void MasterView::pushWidgetToStackView(QWidget *widget)
@@ -117,14 +125,17 @@ void MasterView::on_btBack_clicked()
 void MasterView::on_stackedWidget_currentChanged(int arg1)
 {
     int count = ui->stackedWidget->count();
+
+    QWidget *cur = ui->stackedWidget->currentWidget();
+    if (!cur) return;
+    QString title = cur->windowTitle();
+
     if(count>1){
         ui->btBack->setEnabled(true);
     }
     else{
         ui->btBack->setEnabled(false);
     }
-
-    QString title = ui->stackedWidget->currentWidget()->windowTitle();
 
     if(title =="欢迎"){
         ui->btLogout->setEnabled(true);

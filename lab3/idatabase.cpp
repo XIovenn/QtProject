@@ -1,4 +1,5 @@
 #include "idatabase.h"
+#include <QUuid>
 
 void IDatabase::ininDatabase()
 {
@@ -16,12 +17,15 @@ void IDatabase::ininDatabase()
 
 bool IDatabase::initPatientModel()
 {
-    patientTabModel = new QSqlTableModel(this,database);
-    patientTabModel->setTable("patient");
-    patientTabModel->setEditStrategy(QSqlTableModel::OnManualSubmit);  //数据保存方式
-    patientTabModel->setSort(patientTabModel->fieldIndex("name"),Qt::AscendingOrder);  //排序
+    if (patientTabModel)
+        return true;   // 已初始化，直接复用
 
-    if(!(patientTabModel->select()))  //查询数据
+    patientTabModel = new QSqlTableModel(this, database);
+    patientTabModel->setTable("patient");
+    patientTabModel->setEditStrategy(QSqlTableModel::OnManualSubmit);
+    patientTabModel->setSort(patientTabModel->fieldIndex("name"), Qt::AscendingOrder);
+
+    if (!patientTabModel->select())
         return false;
 
     thePatientSelection = new QItemSelectionModel(patientTabModel);
@@ -34,12 +38,49 @@ bool IDatabase::searchPatientModel(QString filter)
     return patientTabModel->select();
 }
 
+int IDatabase::addNewPatient()
+{
+    int row = patientTabModel->rowCount();
+    if (!patientTabModel->insertRow(row, QModelIndex()))
+        return -1;
+
+    // 不立即 submit，留给 PatientEditView 保存时提交；
+    // 若取消，PatientEditView 调 revertPatientEdit() 回滚
+
+    QModelIndex curIndex;
+
+    int curRecNo = curIndex.row();
+    QSqlRecord curRec = patientTabModel->record(curRecNo);//获取当前记录
+    curRec.setValue("CREATEDTIMESTAMP",QDateTime::currentDateTime().toString("yyyy-MM-dd"));
+    curRec.setValue("ID",QUuid::createUuid().toString(QUuid::WithoutBraces));
+
+    patientTabModel->setRecord(curRecNo,curRec);
+
+    return row;
+}
+
 bool IDatabase::deleteCurrentPatient()
 {
-    QModelIndex curIndex = thePatientSelection->currentIndex();  //获取当前选择单元格的模型索引
-    patientTabModel->removeRow(curIndex.row());
-    patientTabModel->submitAll();
+    if (!thePatientSelection)
+        return false;
+
+    QModelIndex curIndex = thePatientSelection->currentIndex();
+    if (!curIndex.isValid() || curIndex.row() < 0) {
+        qDebug() << "delete: no valid selection";
+        return false;
+    }
+
+    if (!patientTabModel->removeRow(curIndex.row()))
+        return false;
+
+    if (!patientTabModel->submitAll()) {
+        qDebug() << "delete submitAll failed:" << patientTabModel->lastError().text();
+        patientTabModel->revertAll();
+        return false;
+    }
+
     patientTabModel->select();
+    return true;
 }
 
 bool IDatabase::submitPatientEdit()

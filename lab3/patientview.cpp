@@ -34,18 +34,31 @@ void PatientView::on_btSearch_clicked()
 
 void PatientView::on_btAdd_clicked()
 {
-    goPatientEditView();
+    int currow = IDatabase::getInstance().addNewPatient();
+    if (currow < 0)
+        return;
+    emit goPatientEditView(currow);
 }
 
 
 void PatientView::on_btDelete_clicked()
 {
+    QModelIndex idx = IDatabase::getInstance().thePatientSelection->currentIndex();
+    if (!idx.isValid()) {
+        qDebug() << "no row selected";
+        return;
+    }
     IDatabase::getInstance().deleteCurrentPatient();
 }
 
 
 void PatientView::on_btEdit_clicked()
 {
-
+    QModelIndex curIndex = IDatabase::getInstance().thePatientSelection->currentIndex();
+    if (!curIndex.isValid()) {
+        qDebug() << "edit: no row selected";
+        return;
+    }
+    emit goPatientEditView(curIndex.row());
 }
 
