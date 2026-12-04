@@ -71,7 +71,7 @@
       <item>
        <layout class="QHBoxLayout" name="horizontalLayout_2">
         <item>
-         <widget class="QLabel" name="labelPassword">
+         <widget class="QLabel" name="labelUserPassword">
           <property name="minimumSize">
            <size>
             <width>48</width>
@@ -90,7 +90,7 @@
          </widget>
         </item>
         <item>
-         <widget class="QLineEdit" name="inputPassword"/>
+         <widget class="QLineEdit" name="inputUserPassword"/>
         </item>
        </layout>
       </item>

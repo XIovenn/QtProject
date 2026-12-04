@@ -1,4 +1,4 @@
-QT += widgets
+QT += widgets core gui sql
 
 CONFIG += c++17
 
@@ -9,6 +9,7 @@ CONFIG += c++17
 SOURCES += \
     departmentview.cpp \
     doctorview.cpp \
+    idatabase.cpp \
     loginview.cpp \
     main.cpp \
     masterview.cpp \
@@ -19,6 +20,7 @@ SOURCES += \
 HEADERS += \
     departmentview.h \
     doctorview.h \
+    idatabase.h \
     loginview.h \
     masterview.h \
     patienteditview.h \

@@ -1,0 +1,80 @@
+#include "idatabase.h"
+
+void IDatabase::ininDatabase()
+{
+    database = QSqlDatabase::addDatabase("QSQLITE");  //添加SQL LITE数据库驱动
+    QString aFile="D:/QtProject/lab3/lab3.db";
+    database.setDatabaseName(aFile);  //设置数据库名称
+
+    if(!database.open()){
+        qDebug() << "failed to open database";
+    }
+    else{
+        qDebug() << "open database is ok";  //打开数据库
+    }
+}
+
+bool IDatabase::initPatientModel()
+{
+    patientTabModel = new QSqlTableModel(this,database);
+    patientTabModel->setTable("patient");
+    patientTabModel->setEditStrategy(QSqlTableModel::OnManualSubmit);  //数据保存方式
+    patientTabModel->setSort(patientTabModel->fieldIndex("name"),Qt::AscendingOrder);  //排序
+
+    if(!(patientTabModel->select()))  //查询数据
+        return false;
+
+    thePatientSelection = new QItemSelectionModel(patientTabModel);
+    return true;
+}
+
+bool IDatabase::searchPatientModel(QString filter)
+{
+
+}
+
+bool IDatabase::deleteCurrentPatient()
+{
+
+}
+
+bool IDatabase::submitPatientEdit()
+{
+
+}
+
+bool IDatabase::revertPatientEdit()
+{
+
+}
+
+QString IDatabase::userLogin(QString userName, QString password)
+{
+    //return "loginOK";
+
+    QSqlQuery query;  //查询出当前记录的所有字段
+    query.prepare("select username,password from user where username = :USER");
+    query.bindValue(":USER",userName);
+    query.exec();
+
+    if(query.first() && query.value("username").isValid()){
+        QString passwd = query.value("password").toString();
+        if(passwd == password){
+            return "loginOK";
+        }
+        else{
+            return "wrongPassword";
+        }
+    }
+    else{
+        qDebug() << "no such user";
+        return "wrongUsername";
+    }
+
+}
+
+IDatabase::IDatabase(QObject *parent)
+    : QObject{parent}
+{
+    ininDatabase();
+}

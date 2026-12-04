@@ -2,6 +2,7 @@
 #define PATIENTEDITVIEW_H
 
 #include <QWidget>
+#include <QDataWidgetMapper>
 
 namespace Ui {
 class PatientEditView;
@@ -23,6 +24,7 @@ private slots:
 
 private:
     Ui::PatientEditView *ui;
+    QDataWidgetMapper *dataMapper;
 };
 
 #endif // PATIENTEDITVIEW_H

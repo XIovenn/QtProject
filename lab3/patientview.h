@@ -3,6 +3,7 @@
 
 #include <QWidget>
 
+
 namespace Ui {
 class PatientView;
 }
@@ -29,6 +30,7 @@ signals:
 
 private:
     Ui::PatientView *ui;
+
 };
 
 #endif // PATIENTVIEW_H
