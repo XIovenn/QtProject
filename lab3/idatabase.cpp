@@ -1,5 +1,6 @@
 #include "idatabase.h"
 #include <QUuid>
+#include <QDateTime>
 
 void IDatabase::ininDatabase()
 {
@@ -44,17 +45,24 @@ int IDatabase::addNewPatient()
     if (!patientTabModel->insertRow(row, QModelIndex()))
         return -1;
 
-    // 不立即 submit，留给 PatientEditView 保存时提交；
-    // 若取消，PatientEditView 调 revertPatientEdit() 回滚
+    // 使用 setData 直接精准打击
+    int timeIdx = patientTabModel->fieldIndex("CREATETIMESTAMP");
+    int idIdx = patientTabModel->fieldIndex("ID");
 
-    QModelIndex curIndex;
+    if (timeIdx != -1) {
+        patientTabModel->setData(patientTabModel->index(row, timeIdx),
+        QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss"));
+    }
 
-    int curRecNo = curIndex.row();
-    QSqlRecord curRec = patientTabModel->record(curRecNo);//获取当前记录
-    curRec.setValue("CREATEDTIMESTAMP",QDateTime::currentDateTime().toString("yyyy-MM-dd"));
-    curRec.setValue("ID",QUuid::createUuid().toString(QUuid::WithoutBraces));
+    if (idIdx != -1) {
+        patientTabModel->setData(patientTabModel->index(row, idIdx),
+        QUuid::createUuid().toString(QUuid::WithoutBraces));
+    }
 
-    patientTabModel->setRecord(curRecNo,curRec);
+    // 打印排错
+    qDebug() << "刚插入的行号:" << row;
+    qDebug() << "该行的ID:" << patientTabModel->data(patientTabModel->index(row, idIdx)).toString();
+    qDebug() << "该行的时间:" << patientTabModel->data(patientTabModel->index(row, timeIdx)).toString();
 
     return row;
 }
@@ -91,6 +99,7 @@ bool IDatabase::submitPatientEdit()
 void IDatabase::revertPatientEdit()
 {
     patientTabModel->revertAll();
+    patientTabModel->select(); // 重新查询，把未提交的空行彻底清理掉
 }
 
 QString IDatabase::userLogin(QString userName, QString password)
