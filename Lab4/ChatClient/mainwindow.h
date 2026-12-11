@@ -35,7 +35,7 @@ private slots:
 
     void userLeft(const QString &user);
 
-
+    void userListReceived(const QStringList &list);
 
 private:
     Ui::MainWindow *ui;

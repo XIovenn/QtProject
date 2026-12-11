@@ -94,6 +94,15 @@ void MainWindow::jsonReceived(const QJsonObject &docObj)
 
 
         userLeft(usernameVal.toString());
+    }else if (typeVal.toString().compare("userdisconnected", Qt::CaseInsensitive) == 0)
+    {
+        const QJsonValue userListVal = docObj.value("userlist");
+        if (userListVal.isNull() || !userListVal.isArray())
+            return;
+
+        qDebug()  << userListVal.toVariant().toStringList();
+        userListReceived(userListVal.toVariant().toStringList());
+
     }
 }
 
@@ -109,5 +118,11 @@ void MainWindow::userLeft(const QString &user)
         ui->userListWidget->removeItemWidget(aItem);
         delete aItem;
     }
+}
+
+void MainWindow::userListReceive(const QStringList &list)
+{
+    ui->userListWidget->clear();
+    ui->userListWidget->addItems(list);
 }
 
